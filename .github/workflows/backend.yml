@@ -1,0 +1,39 @@
+name: Run PySpark Backend
+
+on:
+  workflow_dispatch:  # Memungkinkan kita menjalankan lewat tombol di GitHub
+  schedule:
+    - cron: '0 * * * *' # Otomatis jalan tiap jam (opsional, bisa dimatikan)
+
+jobs:
+  run-backend:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Setup Java
+      uses: actions/setup-java@v3
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install Dependencies
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install psycopg2-binary kafka-python
+
+    - name: Make script executable
+      run: chmod +x start_backend.sh
+
+    - name: Run Backend (Max 6 Jam)
+      run: |
+        echo "Menjalankan Kafka dan PySpark di server GitHub..."
+        ./start_backend.sh
