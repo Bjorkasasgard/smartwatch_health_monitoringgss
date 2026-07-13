@@ -19,7 +19,6 @@ spark = SparkSession.builder \
 
 spark.sparkContext.setLogLevel("WARN")
 
-# note: heart_rate_bpm, saturasi_oksigen, gejala_pusing, label_kritis
 data_historis = [
     (75.0, 98.0, 0.0, 0),    
     (82.0, 97.0, 0.0, 0),    
@@ -40,7 +39,6 @@ fitur_cols = ["heart_rate_bpm", "saturasi_oksigen", "gejala_pusing"]
 assembler = VectorAssembler(inputCols=fitur_cols, outputCol="features")
 df_final = assembler.transform(df_train)
 
-# Training Machine Learning (logistic regression)
 lr = LogisticRegression(featuresCol="features", labelCol="label")
 model_terlatih = lr.fit(df_final)
 

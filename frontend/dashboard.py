@@ -72,24 +72,27 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+import psycopg2
+
 def load_data():
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    path = os.path.join(current_dir, "..", "backend", "output_data", "*.csv")
-    files = glob.glob(path)
-    files.sort(key=os.path.getmtime)
-    
-    df_list = []
-    for f in files:
-        if os.stat(f).st_size > 0: 
-            try:
-                df_temp = pd.read_csv(f, names=["heart_rate_bpm", "saturasi_oksigen", "gejala_pusing", "prediction"])
-                df_list.append(df_temp)
-            except Exception as e:
-                pass
+    try:
+        conn = psycopg2.connect("postgresql://postgres.kyfdbcwxwwlneyxaklyg:%23SmartHelathMonitoring01@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres")
+        cursor = conn.cursor()
+        # Fetch last 30 records
+        cursor.execute("SELECT heart_rate_bpm, saturasi_oksigen, gejala_pusing, prediction FROM vitals ORDER BY timestamp DESC LIMIT 30;")
+        rows = cursor.fetchall()
+        
+        if not rows:
+            return pd.DataFrame()
             
-    if df_list:
-        return pd.concat(df_list, ignore_index=True)
-    return pd.DataFrame()
+        colnames = [desc[0] for desc in cursor.description]
+        df = pd.DataFrame(rows, columns=colnames)
+        conn.close()
+        
+        # Sort back to ASC for chart displaying
+        return df.iloc[::-1].reset_index(drop=True)
+    except Exception as e:
+        return pd.DataFrame()
 
 placeholder = st.empty()
 

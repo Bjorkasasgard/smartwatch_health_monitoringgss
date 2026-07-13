@@ -2,10 +2,12 @@ import os
 import json
 import random
 import time
+from kafka import KafkaProducer
 
-current_dir = os.path.dirname(os.path.abspath(__file__))
-output_dir = os.path.join(current_dir, "input_stream")
-os.makedirs(output_dir, exist_ok=True)
+producer = KafkaProducer(
+    bootstrap_servers=['localhost:9092'],
+    value_serializer=lambda v: json.dumps(v).encode('utf-8')
+)
 
 print("\n Smartwatch simulation is active.\n")
 
@@ -25,12 +27,10 @@ try:
                 "gejala_pusing": float(random.choice([0.0, 1.0]))
             }
 
-        # Use a timestamp to ensure unique filenames on every run
-        timestamp = int(time.time() * 1000)
-        file_path = os.path.join(output_dir, f"vitals_{timestamp}.json")
-        with open(file_path, 'w') as f:
-            json.dump(data, f)
-            
+        # Send data to Kafka instead of writing to a file
+        producer.send('vitals_topic', value=data)
+        producer.flush()
+        
         print(f" [Smartwatch Kirim Data #{counter}]: {data}")
         counter += 1
         time.sleep(2)

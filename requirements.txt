@@ -1,3 +1,4 @@
 pandas
 pyspark
 streamlit
+psycopg2-binary

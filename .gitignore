@@ -7,3 +7,5 @@ backend/output_data/*
 !backend/output_data/.gitkeep
 backend/checkpoint/
 .DS_Store
+kafka_*/
+*.tgz
